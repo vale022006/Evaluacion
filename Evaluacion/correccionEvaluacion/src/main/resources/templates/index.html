@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Dental Sonrisa Brillante</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/assets/CSS/index.css}">
+</head>
+
+<body>
+    <!-- Vista 1: Página de Inicio -->
+    <div id="home-view" class="view active">
+        <header>
+            <div class="container">
+                <nav class="navbar">
+                    <a href="#" class="logo">
+                        <i class="fas fa-tooth"></i>
+                        <span>Sonrisa Brillante</span>
+                    </a>
+                    <div class="nav-links">
+                        <a href="#home">Inicio</a>
+                        <a href="#services">Servicios</a>
+                        <a href="#about">Nosotros</a>
+                        <a href="#testimonials">Testimonios</a>
+                        <a href="#contact">Contacto</a>
+                    </div>
+                    <a th:href="@{/login/login}" class="btn btn-primary">Iniciar Sesión</a>
+                </nav>
+            </div>
+        </header>
+
+        <section class="hero" id="home">
+            <div class="container">
+                <div class="hero-content fade-in">
+                    <h1>Tu sonrisa perfecta comienza aquí</h1>
+                    <p>En Clínica Dental Sonrisa Brillante combinamos tecnología de vanguardia con un equipo de
+                        profesionales altamente capacitados para ofrecerte la mejor experiencia odontológica.</p>
+                    <div class="hero-buttons">
+                        <a href="#services" class="btn btn-secondary">Nuestros Servicios</a>
+                        <a  th:href="@{/login/login}" class="btn btn-tertiary">Agendar Cita</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+		<section id="services" class="services">
+		    <div class="container">
+		        <div class="section-title">
+		            <h2>Nuestros Servicios</h2>
+		            <p>Ofrecemos una amplia gama de tratamientos dentales para cuidar tu salud bucal con los más altos
+		                estándares de calidad</p>
+		        </div>
+		        <div class="services-grid">
+		            <!-- Esto se generará dinámicamente desde la base de datos -->
+		            <div th:each="servicio : ${servicios}" class="service-card fade-in">
+		                <div class="service-icon">
+		                    <i class="fas fa-tooth"></i>
+		                </div>
+		                <h3 th:text="${servicio.nombre}">Nombre del Servicio</h3>
+		                <p th:text="${servicio.descripcion}">Descripción del servicio</p>
+		                <div class="service-duration">
+		                    <i class="fas fa-clock"></i>
+		                    <span th:text="'Duración: ' + ${servicio.duracion}">Duración: X horas</span>
+		                </div>
+		                <div class="service-price" th:text="'$' + ${#numbers.formatInteger(servicio.precio, 1, 'POINT')}">$0</div>
+		            </div>
+		        </div>
+		    </div>
+		</section>
+		
+		<section class="features" id="about">
+		    <div class="container">
+		        <div class="section-title">
+		            <h2>¿Por qué elegirnos?</h2>
+		            <p>Somos la clínica dental de confianza para miles de pacientes en toda la ciudad</p>
+		        </div>
+		        <div class="features-content">
+		            <div class="features-grid">
+		                <div class="feature fade-in">
+		                    <i class="fas fa-user-md"></i>
+		                    <h3>Profesionales Certificados</h3>
+		                    <p>Nuestro equipo está formado por odontólogos especializados con amplia experiencia y
+		                        constante actualización.</p>
+		                </div>
+		                <div class="feature fade-in">
+		                    <i class="fas fa-shield-alt"></i>
+		                    <h3>Tecnología de Vanguardia</h3>
+		                    <p>Contamos con equipos modernos para diagnósticos precisos y tratamientos mínimamente
+		                        invasivos.</p>
+		                </div>
+		                <div class="feature fade-in">
+		                    <i class="fas fa-hand-holding-heart"></i>
+		                    <h3>Atención Personalizada</h3>
+		                    <p>Cada paciente recibe un trato individualizado según sus necesidades y expectativas
+		                        específicas.</p>
+		                </div>
+		                <div class="feature fade-in">
+		                    <i class="fas fa-clock"></i>
+		                    <h3>Horarios Flexibles</h3>
+		                    <p>Adaptamos nuestros horarios para que puedas recibir tu tratamiento cuando más te
+		                        convenga.</p>
+		                </div>
+		            </div>
+		        </div>
+		    </div>
+		</section>
+
+        <section class="testimonials" id="testimonials">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Lo que dicen nuestros pacientes</h2>
+                    <p>Testimonios reales de personas que han confiado en nosotros para cuidar su salud bucal</p>
+                </div>
+                <div class="testimonials-slider">
+                    <div class="testimonial-track">
+                        <div class="testimonial-slide">
+                            <p class="testimonial-text">"Excelente atención y resultados. El blanqueamiento dental
+                                superó mis expectativas. ¡Mi sonrisa nunca se había visto tan bien!"</p>
+                            <p class="testimonial-author">- María González</p>
+                        </div>
+                        <div class="testimonial-slide">
+                            <p class="testimonial-text">"El tratamiento de ortodoncia fue un proceso largo pero valió la
+                                pena. Los profesionales me acompañaron en cada paso."</p>
+                            <p class="testimonial-author">- Carlos Rodríguez</p>
+                        </div>
+                        <div class="testimonial-slide">
+                            <p class="testimonial-text">"Me realizaron un implante dental y el resultado es perfecto. No
+                                se nota diferencia con mis dientes naturales. Muy recomendable."</p>
+                            <p class="testimonial-author">- Ana Martínez</p>
+                        </div>
+                    </div>
+                    <div class="slider-nav">
+                        <div class="slider-dot active"></div>
+                        <div class="slider-dot"></div>
+                        <div class="slider-dot"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer id="contact">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-column">
+                        <h3>Clínica Dental Sonrisa Brillante</h3>
+                        <p>Tu salud bucal es nuestra prioridad. Ofrecemos tratamientos de calidad con los más altos
+                            estándares de atención y tecnología avanzada.</p>
+                        <div class="social-links">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-whatsapp"></i></a>
+                        </div>
+                    </div>
+                    <div class="footer-column">
+                        <h3>Enlaces Rápidos</h3>
+                        <ul>
+                            <li><a href="#home"><i class="fas fa-chevron-right"></i> Inicio</a></li>
+                            <li><a href="#services"><i class="fas fa-chevron-right"></i> Servicios</a></li>
+                            <li><a href="#about"><i class="fas fa-chevron-right"></i> Nosotros</a></li>
+                            <li><a href="#testimonials"><i class="fas fa-chevron-right"></i> Testimonios</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h3>Contacto</h3>
+                        <ul>
+                            <li><a href="#"><i class="fas fa-map-marker-alt"></i> Av. Principal #123, Ciudad</a></li>
+                            <li><a href="tel:+1234567890"><i class="fas fa-phone"></i> (123) 456-7890</a></li>
+                            <li><a href="mailto:info@sonrisabrillante.com"><i class="fas fa-envelope"></i>
+                                    info@sonrisabrillante.com</a></li>
+                            <li><a href="#"><i class="fas fa-globe"></i> www.sonrisabrillante.com</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h3>Horario de Atención</h3>
+                        <ul>
+                            <li><i class="fas fa-clock"></i> Lunes a Viernes: 8:00 - 18:00</li>
+                            <li><i class="fas fa-clock"></i> Sábados: 9:00 - 14:00</li>
+                            <li><i class="fas fa-clock"></i> Domingos: Cerrado</li>
+                            <li><i class="fas fa-calendar-alt"></i> Urgencias: 24/7</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="copyright">
+                    <p>&copy; 2025 Clínica Dental Sonrisa Brillante. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <script th:src="@{/assets/JS/index.js}"></script>
+</body>
+
+</html>

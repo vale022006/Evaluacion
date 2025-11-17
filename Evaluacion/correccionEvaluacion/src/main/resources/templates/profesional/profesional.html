@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Perfil Profesional - Clínica Dental Sonrisa Brillante</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/assets/CSS/profesional.css}">
+
+</head>
+
+<body>
+	<!-- Vista 4: Perfil del Profesional -->
+	<div id="professional-view" class="view active">
+		<header>
+			<div class="container">
+				<nav class="navbar">
+					<a th:href="@{/login/login}" class="logo">
+						<i class="fas fa-tooth"></i>
+						<span>Sonrisa Brillante</span>
+					</a>
+					<div class="user-menu">
+						<div class="user-info">
+							<div class="user-avatar" th:text="${#strings.substring(usuario.nombre, 0, 2)}"></div>
+							<span th:text="${usuario.nombre}">Dr. Carlos Rodríguez</span>
+						</div>
+						<!-- En cliente.html y profesional.html -->
+						<form th:action="@{/logout}" method="POST" style="display: inline;">
+							<button type="submit" class="btn btn-outline">
+								Cerrar Sesión
+							</button>
+						</form>
+					</div>
+				</nav>
+			</div>
+		</header>
+
+		<div class="container">
+			<div class="profile-container">
+				<!-- Sidebar -->
+				<div class="sidebar">
+					<div class="profile-card">
+						<div class="profile-avatar" th:text="${#strings.substring(usuario.nombre, 0, 2)}">CR</div>
+						<h2 class="profile-name" th:text="${usuario.nombre}">Dr. Carlos Rodríguez</h2>
+						<div class="profile-specialty" th:text="${profesional.especialidad}">Ortodoncista</div>
+						<p class="profile-email" th:text="${usuario.email}">c.rodriguez@sonrisabrillante.com</p>
+					</div>
+					<ul class="sidebar-menu">
+						<li><a href="#" class="active" data-section="dashboard"><i class="fas fa-home"></i>
+								Dashboard</a></li>
+						<li><a href="#" data-section="appointments"><i class="fas fa-calendar-alt"></i> Mis Citas</a>
+						</li>
+						<li><a href="#" data-section="services"><i class="fas fa-teeth"></i> Mis Servicios</a></li>
+						<li><a href="#" data-section="settings"><i class="fas fa-cog"></i> Configuración</a></li>
+					</ul>
+				</div>
+
+				<!-- Content Area -->
+				<div class="content">
+					<!-- Dashboard Section -->
+					<div id="dashboard" class="section active" style="display: block;">
+						<div class="section-header">
+							<h2 class="section-title">Dashboard Profesional</h2>
+							<button class="btn btn-primary" id="new-service-btn">Agregar Nuevo Servicio</button>
+						</div>
+						<div class="stats-grid">
+							<div class="stat-card">
+								<div class="stat-icon">
+									<i class="fas fa-calendar-check"></i>
+								</div>
+								<div class="stat-value" th:text="${citasConfirmadas}">0</div>
+								<div class="stat-label">Citas Confirmadas</div>
+							</div>
+							<div class="stat-card">
+								<div class="stat-icon">
+									<i class="fas fa-users"></i>
+								</div>
+								<div class="stat-value" th:text="${pacientesRegistrados}">0</div>
+								<div class="stat-label">Pacientes Registrados</div>
+							</div>
+						</div>
+						<div class="section-header">
+							<h3 class="section-title">Recordatorios Importantes</h3>
+						</div>
+						<div class="reminders">
+							<ul>
+								<li>Revisar stock de materiales para ortodoncia</li>
+								<li>Preparar informe mensual para la dirección</li>
+								<li>Actualizar horarios disponibles para próximas semanas</li>
+								<li>Contactar a pacientes con citas pendientes de confirmación</li>
+							</ul>
+						</div>
+					</div>
+
+					<!-- Citas Section - CRUD Citas -->
+					<div id="appointments" class="section">
+						<div class="section-header">
+							<h2 class="section-title">Mis Citas Programadas</h2>
+						</div>
+						<div class="appointments-cards" id="appointments-list">
+							<div th:each="cita : ${citasProfesional}" class="appointment-card"
+								th:attr="data-id=${cita.id}">
+								<!-- Determinar clase según estado -->
+								<span th:if="${cita.estado == 'pendiente'}" class="appointment-status status-pending"
+									th:text="${#strings.capitalize(cita.estado)}">Estado</span>
+								<span th:if="${cita.estado == 'confirmada'}" class="appointment-status status-confirmed"
+									th:text="${#strings.capitalize(cita.estado)}">Estado</span>
+								<span th:if="${cita.estado == 'cancelada'}" class="appointment-status status-cancelled"
+									th:text="${#strings.capitalize(cita.estado)}">Estado</span>
+								<div class="appointment-service" th:text="${cita.servicio.nombre}">Servicio</div>
+								<div class="appointment-datetime">
+									<i class="fas fa-calendar"></i>
+									<span
+										th:text="${#temporals.format(cita.fechaHora, 'dd MMMM yyyy ''a las'' HH:mm')}">Fecha</span>
+								</div>
+								<div class="appointment-patient">
+									<i class="fas fa-user"></i>
+									<span th:text="${cita.usuario.nombre}">Paciente</span>
+								</div>
+								<div class="appointment-actions">
+									<button th:if="${cita.estado == 'pendiente'}"
+										class="btn btn-success btn-sm confirm-appointment" th:attr="data-id=${cita.id}"
+										onclick="confirmarCita(this)">Confirmar</button>
+									<button th:if="${cita.estado == 'pendiente'}"
+										class="btn btn-cancel btn-sm cancel-appointment" th:attr="data-id=${cita.id}"
+										onclick="cancelarCita(this)">Cancelar</button>
+									<span th:if="${cita.estado == 'confirmada'}" class="badge badge-success">Cita
+										Confirmada</span>
+									<span th:if="${cita.estado == 'cancelada'}" class="badge badge-danger">Cita
+										Cancelada</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Servicios Section - CRUD Servicios -->
+					<div id="services" class="section" style="display: none;">
+						<div class="section-header">
+							<h2 class="section-title">Mis Servicios</h2>
+							<button onclick="openServiceModal()" class="btn btn-primary" id="new-service-btn">
+								Agregar Nuevo Servicio
+							</button>
+						</div>
+						<div class="services-grid" id="services-list">
+							<!-- Cards dinámicas para cada servicio -->
+							<div th:each="servicio : ${servicios}" class="service-card"
+								th:attr="data-id=${servicio.id}">
+								<div class="service-header">
+									<div class="service-title" th:text="${servicio.nombre}">Nombre del Servicio</div>
+									<div class="service-price"
+										th:text="'$' + ${#numbers.formatDecimal(servicio.precio, 0, 'COMMA', 0, 'POINT')}">
+										$0</div>
+								</div>
+								<div class="service-body">
+									<p class="service-description" th:text="${servicio.descripcion}">Descripción del
+										servicio</p>
+									<div class="service-duration">
+										<i class="fas fa-clock"></i>
+										<span th:text="'Duración: ' + ${servicio.duracion}">Duración: 0
+											minutos</span>
+									</div>
+									<div class="service-actions">
+										<button class="btn btn-secondary btn-sm edit-service"
+											th:attr="data-id=${servicio.id}"
+											onclick="openServiceModalForEdit(this)">Editar</button>
+										<!-- Formulario para eliminar -->
+										<form th:action="@{/profesional/eliminar-servicio}" method="POST"
+											style="display: inline;">
+											<input type="hidden" name="id" th:value="${servicio.id}">
+											<button type="submit" class="btn btn-danger btn-sm"
+												onclick="console.log('ID a eliminar:', [[$servicio.id]]); return confirm('¿Estás seguro de eliminar?')">
+												Eliminar
+											</button>
+										</form>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Configuración Section -->
+					<div id="settings" class="section" style="display: none;">
+						<div class="section-header">
+							<h2 class="section-title">Configuración de Perfil</h2>
+						</div>
+						<!-- Mensajes -->
+						<div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+						<div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+						<div class="form-container">
+							<!-- 👇 IMPORTANTE: se agrega th:object -->
+							<form th:action="@{/profesional/actualizar-perfil}" th:object="${usuario}" method="post"
+								id="profile">
+								<!-- Campo oculto para el ID -->
+								<input type="hidden" th:field="*{id}">
+								<div class="form-row">
+									<div class="form-group">
+										<label for="profile-name">Nombre Completo</label>
+										<input type="text" id="profile-name" th:field="*{nombre}" class="form-control"
+											required>
+									</div>
+								</div>
+								<div class="form-row">
+									<div class="form-group">
+										<label for="profile-email">Correo Electrónico</label>
+										<input type="email" id="profile-email" th:field="*{email}" class="form-control"
+											required>
+									</div>
+								</div>
+								<div class="form-row">
+									<div class="form-group">
+										<label for="profile-phone">Teléfono</label>
+										<input type="tel" id="profile-phone" th:field="*{telefono}" class="form-control"
+											required>
+									</div>
+								</div>
+								<div class="form-row">
+									<div class="form-group">
+										<label for="profile-date">Fecha del registro</label>
+										<input type="text" id="profile-date" class="form-control"
+											th:value="${#temporals.format(usuario.fecha_registro, 'dd-MM-yyyy')}"
+											readonly>
+									</div>
+								</div>
+								<h3 style="color: var(--primary); margin: 30px 0 20px;">Información Profesional</h3>
+								<div class="form-row">
+									<div class="form-group">
+										<label for="professional-specialty">Especialidad</label>
+										<input type="text" id="professional-specialty" name="especialidad"
+											class="form-control" th:value="${profesional.especialidad}" required>
+									</div>
+								</div>
+								<div class="form-row">
+									<div class="form-group">
+										<label for="professional-schedule">Horario Disponible</label>
+										<input type="text" id="professional-schedule" name="horario"
+											class="form-control"
+											th:value="${#temporals.format(profesional.horario_disponible, 'dd-MM-yyyy HH:mm')}"
+											placeholder="Ej: 15-11-2025 14:30" required>
+									</div>
+								</div>
+								<h3 style="color: var(--primary); margin: 30px 0 20px;">Seguridad</h3>
+								<div class="form-row">
+									<div class="form-group">
+										<label for="profile-password">Nueva Contraseña</label>
+										<input type="password" id="profile-password" name="nuevaPassword"
+											class="form-control" placeholder="Dejar en blanco para no cambiar">
+									</div>
+									<div class="form-group">
+										<label for="profile-confirm-password">Confirmar Contraseña</label>
+										<input type="password" id="profile-confirm-password" name="confirmarPassword"
+											class="form-control" placeholder="Confirmar nueva contraseña">
+									</div>
+								</div>
+								<div class="form-actions">
+									<button type="submit" class="btn btn-primary">Guardar Cambios</button>
+									<button type="button" class="btn btn-danger" id="delete-professional-btn"
+										onclick="eliminarCuentaProfesional()">Eliminar Cuenta</button>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<footer>
+			<div class="container">
+				<div class="footer-content">
+					<p>&copy; 2025 Clínica Dental Sonrisa Brillante. Todos los derechos reservados.</p>
+				</div>
+			</div>
+		</footer>
+	</div>
+
+	<!-- Modal para Agregar/Editar Servicio -->
+	<div class="modal" id="service-modal">
+		<div class="modal-content">
+			<span class="close-modal" id="close-service-modal">&times;</span>
+			<h2 class="modal-title" id="service-modal-title">Agregar Nuevo Servicio</h2>
+			<!-- Mensajes de éxito/error -->
+			<div th:if="${success}" class="alert alert-success">
+				<span th:text="${success}"></span>
+			</div>
+			<div th:if="${error}" class="alert alert-danger">
+				<span th:text="${error}"></span>
+			</div>
+			<form id="service-form" th:action="@{/profesional/agregar-servicio}" method="POST">
+				<!-- Campo oculto para el ID (para edición) -->
+				<input type="hidden" id="service-id" name="id">
+
+				<div class="form-group">
+					<label for="service-name">Nombre del Servicio</label>
+					<input type="text" id="service-name" name="nombre" class="form-control"
+						placeholder="Ej: Limpieza Dental Profesional" required>
+				</div>
+				<div class="form-group">
+					<label for="service-description">Descripción</label>
+					<textarea id="service-description" name="descripcion" class="form-control" rows="3"
+						placeholder="Describe detalladamente el servicio que ofreces" required></textarea>
+				</div>
+				<div class="form-row">
+					<div class="form-group">
+						<label for="service-duration">Duración</label>
+						<input type="text" id="service-duration" name="duracion" class="form-control"
+							placeholder="Ej: 45 min" required>
+					</div>
+					<div class="form-group">
+						<label for="service-price">Precio ($)</label>
+						<input type="number" id="service-price" name="precio" class="form-control"
+							placeholder="Ej: 45000" min="0" required>
+					</div>
+				</div>
+				<button type="submit" class="btn btn-primary" style="width: 100%;" id="service-form-submit">
+					Agregar Servicio
+				</button>
+			</form>
+		</div>
+	</div>
+
+	<script th:src="@{/assets/JS/profesional.js}"></script>
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			console.log('Iniciando navegación...');
+
+			// Navegación entre secciones - VERSIÓN MEJORADA
+			const menuLinks = document.querySelectorAll('.sidebar-menu a');
+			const contentSections = document.querySelectorAll('.section');
+
+			function showSection(sectionId) {
+				console.log('Mostrando sección:', sectionId);
+
+				// Ocultar todas las secciones
+				contentSections.forEach(section => {
+					section.style.display = 'none';
+				});
+
+				// Remover active de todos los enlaces
+				menuLinks.forEach(link => {
+					link.classList.remove('active');
+				});
+
+				// Mostrar sección seleccionada
+				const targetSection = document.getElementById(sectionId);
+				if (targetSection) {
+					targetSection.style.display = 'block';
+					console.log('Sección encontrada y mostrada');
+				} else {
+					console.error('Sección no encontrada:', sectionId);
+				}
+
+				// Activar enlace correspondiente
+				const activeLink = document.querySelector(`.sidebar-menu a[data-section="${sectionId}"]`);
+				if (activeLink) {
+					activeLink.classList.add('active');
+				}
+			}
+
+			// Agregar event listeners
+			menuLinks.forEach(link => {
+				link.addEventListener('click', function (e) {
+					e.preventDefault();
+					const sectionId = this.getAttribute('data-section');
+					console.log('Click en:', sectionId);
+					showSection(sectionId);
+				});
+			});
+
+			// Mostrar sección inicial (dashboard ya tiene display: block)
+			console.log('Navegación configurada correctamente');
+		});
+	</script>
+	<script>
+		function eliminarCuentaProfesional() {
+			if (confirm('¿Está seguro de que desea eliminar su cuenta? Esta acción no se puede deshacer.')) {
+				const form = document.createElement('form');
+				form.method = 'POST';
+				form.action = '/profesional/eliminar-cuenta';
+				document.body.appendChild(form);
+				form.submit();
+			}
+		}
+	</script>
+	<script>
+		// Función para abrir el modal de servicio
+		function openServiceModal(service = null) {
+			const modal = document.getElementById('service-modal');
+			const form = document.getElementById('service-form');
+			const title = document.getElementById('service-modal-title');
+			const submitBtn = document.getElementById('service-form-submit');
+
+			if (service) {
+				// Modo edición
+				title.textContent = 'Editar Servicio';
+				submitBtn.textContent = 'Actualizar Servicio';
+
+				document.getElementById('service-id').value = service.id;
+				document.getElementById('service-name').value = service.nombre;
+				document.getElementById('service-description').value = service.descripcion;
+				document.getElementById('service-duration').value = service.duracion;
+				document.getElementById('service-price').value = service.precio;
+
+				// Cambiar action para edición
+				form.action = '/profesional/editar-servicio';
+			} else {
+				// Modo creación
+				title.textContent = 'Agregar Nuevo Servicio';
+				submitBtn.textContent = 'Agregar Servicio';
+				form.reset();
+				document.getElementById('service-id').value = '';
+
+				// Cambiar action para creación
+				form.action = '/profesional/agregar-servicio';
+			}
+
+			modal.style.display = 'flex';
+		}
+
+		// Cerrar modal con la X
+		document.getElementById('close-service-modal').addEventListener('click', function () {
+			document.getElementById('service-modal').style.display = 'none';
+		});
+
+		// Cerrar modal al hacer clic fuera
+		window.addEventListener('click', function (e) {
+			if (e.target === document.getElementById('service-modal')) {
+				document.getElementById('service-modal').style.display = 'none';
+			}
+		});
+	</script>
+	<script>
+		function openServiceModal(service = null) {
+			const modal = document.getElementById('service-modal');
+			const title = document.getElementById('service-modal-title');
+			const submitBtn = document.getElementById('service-form-submit');
+
+			if (service) {
+				// MODO EDICIÓN
+				title.textContent = 'Editar Servicio';
+				submitBtn.textContent = 'Actualizar Servicio';
+				document.getElementById('service-id').value = service.id;
+				document.getElementById('service-name').value = service.nombre;
+				document.getElementById('service-description').value = service.descripcion;
+				document.getElementById('service-duration').value = service.duracion;
+				document.getElementById('service-price').value = service.precio;
+			} else {
+				// MODO CREACIÓN
+				title.textContent = 'Agregar Nuevo Servicio';
+				submitBtn.textContent = 'Agregar Servicio';
+				document.getElementById('service-form').reset();
+				document.getElementById('service-id').value = '';
+			}
+
+			modal.style.display = 'flex';
+		}
+
+		function openServiceModalForEdit(button) {
+			const serviceId = button.getAttribute('data-id');
+			const card = button.closest('.service-card');
+
+			const service = {
+				id: serviceId,
+				nombre: card.querySelector('.service-title').textContent,
+				descripcion: card.querySelector('.service-description').textContent,
+				duracion: parseInt(card.querySelector('.service-duration span').textContent.match(/\d+/)[0]),
+				precio: parseFloat(card.querySelector('.service-price').textContent.replace('$', '').replace(/,/g, ''))
+			};
+
+			openServiceModal(service);
+		}
+	</script>
+	<script>
+		// Función para confirmar cita
+		function confirmarCita(button) {
+			const citaId = button.getAttribute('data-id');
+			const servicio = button.closest('.appointment-card').querySelector('.appointment-service').textContent;
+			const fecha = button.closest('.appointment-card').querySelector('.appointment-datetime span').textContent;
+
+			if (confirm(`¿Confirmar la cita de "${servicio}" programada para ${fecha}?`)) {
+				// Crear formulario dinámico para enviar la solicitud POST
+				const form = document.createElement('form');
+				form.method = 'POST';
+				form.action = '/profesional/confirmar-cita';
+
+				const input = document.createElement('input');
+				input.type = 'hidden';
+				input.name = 'id';
+				input.value = citaId;
+
+				form.appendChild(input);
+				document.body.appendChild(form);
+				form.submit();
+			}
+		}
+
+		// Función para cancelar cita
+		function cancelarCita(button) {
+			const citaId = button.getAttribute('data-id');
+			const servicio = button.closest('.appointment-card').querySelector('.appointment-service').textContent;
+			const fecha = button.closest('.appointment-card').querySelector('.appointment-datetime span').textContent;
+
+			if (confirm(`¿Cancelar la cita de "${servicio}" programada para ${fecha}?`)) {
+				// Crear formulario dinámico para enviar la solicitud POST
+				const form = document.createElement('form');
+				form.method = 'POST';
+				form.action = '/profesional/cancelar-cita';
+
+				const input = document.createElement('input');
+				input.type = 'hidden';
+				input.name = 'id';
+				input.value = citaId;
+
+				form.appendChild(input);
+				document.body.appendChild(form);
+				form.submit();
+			}
+		}
+	</script>
+</body>
+
+</html>

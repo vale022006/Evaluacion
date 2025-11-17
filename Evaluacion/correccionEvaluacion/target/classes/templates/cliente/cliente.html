@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Mi Perfil - Clínica Dental Sonrisa Brillante</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/assets/CSS/cliente.css}">
+
+</head>
+
+<body>
+	<!-- Vista 3: Perfil del Cliente -->
+	<div id="profile-view" class="view active">
+		<header>
+			<div class="container">
+				<nav class="navbar">
+					<a  th:href="@{/login/login}" class="logo">
+						<i class="fas fa-tooth"></i>
+						<span>Sonrisa Brillante</span>
+					</a>
+					<div class="user-menu">
+						<div class="user-info">
+							<div class="user-avatar" th:text="${#strings.substring(usuario.nombre, 0, 2)}">MG</div>
+							<span th:text="${usuario.nombre}">María González</span>
+						</div>
+						<!-- En cliente.html y profesional.html -->
+						<form th:action="@{/logout}" method="POST" style="display: inline;">
+							<button type="submit" class="btn btn-outline">
+								Cerrar Sesión
+							</button>
+						</form>
+				</nav>
+			</div>
+		</header>
+
+		<div class="container">
+			<div class="profile-container">
+				<!-- Sidebar -->
+				<div class="sidebar">
+					<div class="profile-card">
+						<!-- CORRECTO -->
+						<div class="profile-avatar" th:text="${#strings.substring(usuario.nombre, 0, 2)}">MG</div>
+						<h2 class="profile-name" th:text="${usuario.nombre}">María González</h2>
+						<p class="profile-email" th:text="${usuario.email}">maria.gonzalez@email.com</p>
+					</div>
+					<ul class="sidebar-menu">
+						<li><a href="#" class="active" data-section="dashboard"><i class="fas fa-home"></i>
+								Dashboard</a></li>
+						<li><a href="#" data-section="appointments"><i class="fas fa-calendar-alt"></i> Mis Citas</a>
+						</li>
+						<li><a href="#" data-section="settings"><i class="fas fa-cog"></i> Configuración</a></li>
+						<li><a href="#" data-section="help"><i class="fas fa-question-circle"></i> Ayuda</a></li>
+					</ul>
+				</div>
+
+				<!-- Content Area -->
+				<div class="content">
+					<!-- Dashboard Section -->
+					<div id="dashboard" class="section active">
+						<div class="section-header">
+							<h2 class="section-title">Dashboard</h2>
+							<button class="btn btn-primary" id="new-appointment-btn">Agendar Nueva Cita</button>
+						</div>
+						<div class="stats-grid">
+							<div class="stat-card">
+								<div class="stat-icon">
+									<i class="fas fa-calendar-check"></i>
+								</div>
+								<!-- Confirmadas -->
+								<div class="stat-value" th:text="${citasConfirmadas}">0</div>
+								<div class="stat-label">Citas Confirmadas</div>
+							</div>
+							<div class="stat-card">
+								<div class="stat-icon">
+									<i class="fas fa-clock"></i>
+								</div>
+								<!-- Pendientes -->
+								<div class="stat-value" th:text="${citasPendientes}">0</div>
+								<div class="stat-label">Citas Pendientes</div>
+							</div>
+							<div class="stat-card">
+								<div class="stat-icon">
+									<i class="fa-solid fa-calendar-xmark"></i>
+								</div>
+								<!-- Canceladas -->
+								<div class="stat-value" th:text="${citasCanceladas}">0</div>
+								<div class="stat-label">Citas Canceladas</div>
+							</div>
+						</div>
+
+
+						<div class="section-header">
+							<h3 class="section-title">Recomendaciones para tu próxima cita</h3>
+						</div>
+						<div class="recommendations">
+							<ul>
+								<li>Llega 15 minutos antes de tu cita para completar cualquier papeleo necesario.</li>
+								<li>Cepíllate los dientes antes de tu visita para facilitar el examen.</li>
+								<li>Trae tu historial médico actualizado si ha habido cambios desde tu última visita.
+								</li>
+								<li>Informa a tu dentista sobre cualquier medicamento que estés tomando.</li>
+							</ul>
+						</div>
+					</div>
+
+					<!-- Citas Section - CRUD Citas -->
+					<div id="appointments" class="section">
+						<div class="section-header">
+							<h2 class="section-title">Mis Citas</h2>
+							<button onclick="openAppointmentModal()" class="btn btn-primary">
+								Agendar Nueva Cita
+							</button>
+						</div>
+						<div class="appointments-list" id="appointments-list">
+							<!-- Cards dinámicas para cada cita -->
+							<div th:each="cita : ${citas}" class="appointment-card" th:attr="data-id=${cita.id}">
+								<div class="appointment-info">
+									<div class="appointment-service" th:text="${cita.servicio.nombre}">
+										Nombre del Servicio
+									</div>
+									<div class="appointment-datetime">
+										<i class="fas fa-calendar-alt"></i>
+										<span
+											th:text="${#temporals.format(cita.fechaHora, 'dd MMMM yyyy ''a las'' HH:mm')}">
+											Fecha y hora
+										</span>
+									</div>
+									<div class="appointment-professional"
+										th:text="'Dr. ' + ${cita.profesional.usuario.nombre}">
+										Profesional
+									</div>
+								</div>
+								<div class="appointment-actions">
+									<!-- Estado con color -->
+									<span th:class="'appointment-status ' + 
+					                    (${cita.estado == 'confirmada'} ? 'status-confirmed' :
+					                    (${cita.estado == 'pendiente' }? 'status-pending' :
+					                    (${cita.estado == 'cancelada'} ? 'status-cancelled' : '')))"
+										th:text="${#strings.capitalize(cita.estado)}">
+										Estado
+									</span>
+									<button class="btn btn-secondary btn-sm edit-appointment"
+										th:attr="data-id=${cita.id}"
+										onclick="openAppointmentModalForEdit(this)">Editar</button>
+
+									<form th:action="@{/cliente/eliminar-cita}" method="POST" style="display:inline;">
+										<input type="hidden" name="id" th:value="${cita.id}">
+										<button type="submit" class="btn btn-danger btn-sm"
+											onclick="return confirm('¿Estás seguro de eliminar esta cita?')">
+											Eliminar
+										</button>
+									</form>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Configuración Section -->
+					<div id="settings" class="section" style="display: none;">
+						<div class="section-header">
+							<h2 class="section-title">Configuración de Perfil</h2>
+						</div>
+						<!-- Mensajes -->
+						<div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+						<div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+						<div class="form-container">
+							<!-- 👇 IMPORTANTE: se agrega th:object -->
+							<form th:action="@{/actualizar-perfil}" th:object="${usuario}" method="post" id="profile">
+								<!-- Campo oculto para el ID -->
+								<input type="hidden" th:field="*{id}">
+								<div class="form-row">
+									<div class="form-group">
+										<label for="profile-name">Nombre Completo</label>
+										<input type="text" id="profile-name" th:field="*{nombre}" class="form-control"
+											required>
+									</div>
+								</div>
+								<div class="form-row">
+									<div class="form-group">
+										<label for="profile-email">Correo Electrónico</label>
+										<input type="email" id="profile-email" th:field="*{email}" class="form-control"
+											required>
+									</div>
+								</div>
+								<div class="form-row">
+									<div class="form-group">
+										<label for="profile-phone">Teléfono</label>
+										<input type="tel" id="profile-phone" th:field="*{telefono}" class="form-control"
+											required>
+									</div>
+								</div>
+								<div class="form-row">
+									<div class="form-group">
+										<label for="profile-date">Fecha del registro</label>
+										<input type="text" id="profile-date" class="form-control"
+											th:value="${#temporals.format(usuario.fecha_registro, 'dd-MM-yyyy')}"
+											readonly>
+									</div>
+								</div>
+								<div class="form-row">
+									<div class="form-group">
+										<label for="profile-password">Nueva Contraseña</label>
+										<input type="password" id="profile-password" name="nuevaPassword"
+											class="form-control" placeholder="Dejar en blanco para no cambiar">
+									</div>
+									<div class="form-group">
+										<label for="profile-confirm-password">Confirmar Contraseña</label>
+										<input type="password" id="profile-confirm-password" name="confirmarPassword"
+											class="form-control" placeholder="Confirmar nueva contraseña">
+									</div>
+								</div>
+								<div class="form-actions">
+									<button type="submit" class="btn btn-primary">Guardar Cambios</button>
+									<button type="submit" class="btn btn-danger" formaction="/eliminar-cuenta"
+										onclick="return confirm('¿Está seguro de que desea eliminar su cuenta? Esta acción no se puede deshacer.')">
+										Eliminar Cuenta
+									</button>
+								</div>
+							</form>
+						</div>
+					</div>
+
+					<!-- Ayuda Section -->
+					<div id="help" class="section">
+						<div class="section-header">
+							<h2 class="section-title">Centro de Ayuda</h2>
+						</div>
+						<div class="help-content">
+							<h3>Preguntas Frecuentes</h3>
+							<div class="faq-item">
+								<h4>¿Cómo puedo reprogramar una cita?</h4>
+								<p>Puedes reprogramar una cita desde la sección "Mis Citas". Selecciona la cita que
+									deseas cambiar y haz clic en el botón "Editar".</p>
+							</div>
+							<div class="faq-item">
+								<h4>¿Qué debo hacer si necesito cancelar una cita?</h4>
+								<p>Puedes cancelar una cita desde la sección "Mis Citas". Selecciona la cita que deseas
+									cancelar y haz clic en el botón "Eliminar".</p>
+							</div>
+							<div class="faq-item">
+								<h4>¿Cómo actualizo mi información personal?</h4>
+								<p>Puedes actualizar tu información personal en la sección "Configuración". Allí podrás
+									modificar tu nombre, correo electrónico, teléfono y contraseña.</p>
+							</div>
+							<div class="contact-support">
+								<h3>¿Necesitas más ayuda?</h3>
+								<p>Contáctanos por teléfono al <strong>(123) 456-7890</strong> o por correo electrónico
+									a <strong>soporte@sonrisabrillante.com</strong></p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<footer>
+			<div class="container">
+				<div class="footer-content">
+					<p>&copy; 2025 Clínica Dental Sonrisa Brillante. Todos los derechos reservados.</p>
+				</div>
+			</div>
+		</footer>
+	</div>
+
+	<!-- Modal para Agendar Cita -->
+	<div class="modal" id="appointment-modal">
+		<div class="modal-content">
+			<span class="close-modal" id="close-appointment-modal">&times;</span>
+			<h2 class="modal-title">Agendar Nueva Cita</h2>
+			<!-- Mensajes de éxito/error -->
+			<div th:if="${success}" class="alert alert-success">
+				<span th:text="${success}"></span>
+			</div>
+			<div th:if="${error}" class="alert alert-danger">
+				<span th:text="${error}"></span>
+			</div>
+			<form id="appointment-form" th:action="@{/cliente/agendar-cita}" method="POST">
+				<div class="form-group">
+					<label for="appointment-service">Servicio</label>
+					<select id="appointment-service" name="servicioId" class="form-select" required>
+						<option value="" disabled selected>Selecciona un servicio</option>
+						<option th:each="servicio : ${servicios}" th:value="${servicio.id}"
+							th:text="${servicio.nombre}">
+						</option>
+					</select>
+				</div>
+				<div class="form-group">
+					<label for="appointment-professional">Profesional</label>
+					<select id="appointment-professional" name="profesionalId" class="form-select" required>
+						<option value="" disabled selected>Selecciona un profesional</option>
+						<option th:each="profesional : ${profesionales}" th:value="${profesional.id}"
+							th:text="${profesional.usuario.nombre} + ' - ' + ${profesional.especialidad}">
+						</option>
+					</select>
+				</div>
+				<div class="form-group">
+					<label for="appointment-date">Fecha</label>
+					<input type="date" id="appointment-date" name="fecha" class="form-control" required>
+				</div>
+				<div class="form-group">
+					<label for="appointment-time">Hora</label>
+					<input type="time" id="appointment-time" name="hora" class="form-control" required>
+				</div>
+				<button type="submit" class="btn btn-primary" style="width: 100%;">Agendar Cita</button>
+			</form>
+		</div>
+	</div>
+
+
+	<script th:src="@{/assets/JS/cliente.js}"></script>
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			console.log('Iniciando navegación...');
+
+			// Navegación entre secciones - VERSIÓN MEJORADA
+			const menuLinks = document.querySelectorAll('.sidebar-menu a');
+			const contentSections = document.querySelectorAll('.section');
+
+			function showSection(sectionId) {
+				console.log('Mostrando sección:', sectionId);
+
+				// Ocultar todas las secciones
+				contentSections.forEach(section => {
+					section.style.display = 'none';
+				});
+
+				// Remover active de todos los enlaces
+				menuLinks.forEach(link => {
+					link.classList.remove('active');
+				});
+
+				// Mostrar sección seleccionada
+				const targetSection = document.getElementById(sectionId);
+				if (targetSection) {
+					targetSection.style.display = 'block';
+					console.log('Sección encontrada y mostrada');
+				} else {
+					console.error('Sección no encontrada:', sectionId);
+				}
+
+				// Activar enlace correspondiente
+				const activeLink = document.querySelector(`.sidebar-menu a[data-section="${sectionId}"]`);
+				if (activeLink) {
+					activeLink.classList.add('active');
+				}
+			}
+
+			// Agregar event listeners
+			menuLinks.forEach(link => {
+				link.addEventListener('click', function (e) {
+					e.preventDefault();
+					const sectionId = this.getAttribute('data-section');
+					console.log('Click en:', sectionId);
+					showSection(sectionId);
+				});
+			});
+
+			// Mostrar sección inicial
+			showSection('dashboard');
+
+			console.log('Navegación configurada correctamente');
+		});
+	</script>
+	<script>
+		// Confirmación antes de eliminar la cuenta
+		document.addEventListener('DOMContentLoaded', function () {
+			const deleteBtn = document.getElementById('delete-profile-btn');
+			if (deleteBtn) {
+				deleteBtn.addEventListener('click', function (e) {
+					if (!confirm('¿Está seguro de que desea eliminar su cuenta? Esta acción no se puede deshacer.')) {
+						e.preventDefault();
+					}
+				});
+			}
+		});
+	</script>
+	<script>
+
+		// Función para abrir el modal de citas
+		function openAppointmentModal() {
+			console.log('Abriendo modal de citas...');
+			const modal = document.getElementById('appointment-modal');
+			modal.style.display = 'flex';
+		}
+
+		// Función para cerrar el modal
+		function closeAppointmentModal() {
+			document.getElementById('appointment-modal').style.display = 'none';
+		}
+
+		// Event listeners
+		document.getElementById('close-appointment-modal').addEventListener('click', closeAppointmentModal);
+
+		window.addEventListener('click', function (e) {
+			if (e.target === document.getElementById('appointment-modal')) {
+				closeAppointmentModal();
+			}
+		});
+	</script>
+	<script>
+		// Función para abrir modal en modo edición
+		function openAppointmentModalForEdit(button) {
+			const citaId = button.getAttribute('data-id');
+			console.log('Editando cita ID:', citaId);
+
+			// Obtener datos de la cita via AJAX
+			fetch('/cliente/obtener-cita/' + citaId)
+				.then(response => response.json())
+				.then(data => {
+					if (data.success) {
+						const cita = data.cita;
+
+						// Llenar los campos con los datos de la cita
+						document.getElementById('appointment-service').value = cita.servicioId;
+						document.getElementById('appointment-professional').value = cita.profesionalId;
+						document.getElementById('appointment-date').value = cita.fecha;
+						document.getElementById('appointment-time').value = cita.hora;
+
+						// Agregar campo hidden para el ID (si no existe)
+						let idInput = document.getElementById('cita-id');
+						if (!idInput) {
+							idInput = document.createElement('input');
+							idInput.type = 'hidden';
+							idInput.name = 'id';
+							idInput.id = 'cita-id';
+							document.getElementById('appointment-form').appendChild(idInput);
+						}
+						idInput.value = cita.id;
+
+						// Cambiar texto del botón y título
+						document.querySelector('#appointment-form button[type="submit"]').textContent = 'Actualizar Cita';
+						document.querySelector('#appointment-modal .modal-title').textContent = 'Editar Cita';
+
+						// Abrir modal
+						document.getElementById('appointment-modal').style.display = 'flex';
+
+					} else {
+						alert('Error: ' + data.message);
+					}
+				})
+				.catch(error => {
+					console.error('Error:', error);
+					alert('Error al cargar los datos de la cita');
+				});
+		}
+
+		// Función para abrir modal en modo creación (resetear)
+		function openAppointmentModal() {
+			const modal = document.getElementById('appointment-modal');
+
+			// Remover campo hidden si existe
+			const idInput = document.getElementById('cita-id');
+			if (idInput) {
+				idInput.remove();
+			}
+
+			// Resetear formulario
+			document.getElementById('appointment-form').reset();
+
+			// Cambiar texto del botón y título
+			document.querySelector('#appointment-form button[type="submit"]').textContent = 'Agendar Cita';
+			document.querySelector('#appointment-modal .modal-title').textContent = 'Agendar Nueva Cita';
+
+			// Abrir modal
+			modal.style.display = 'flex';
+		}
+	</script>
+
+</body>
+
+</html>
